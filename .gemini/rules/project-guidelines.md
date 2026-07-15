@@ -18,5 +18,6 @@ description: Repository-wide instructions for the typing-trainer project.
 
 ## 3. Branching Guidelines
 
+- **Branch Workflow:** All new feature branches must be created from the `dev` branch. Before creating a new branch or pushing your changes, you MUST pull the latest changes from the remote to ensure your local branch is up-to-date.
 - **Branch Naming:** Use standard prefixes for branch names depending on the type of work (e.g., `feature/`, `bugfix/`, `hotfix/`, `release/`, `chore/`).
 - **Descriptive Names:** Follow the prefix with a short, descriptive name using kebab-case (e.g., `feature/user-authentication`, `bugfix/login-crash`).

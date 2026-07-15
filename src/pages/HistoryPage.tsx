@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useHistoryStore } from '../store/useHistoryStore';
-import { History, TrendingUp, Trash2 } from 'lucide-react';
+import { History, TrendingUp, Trash2, Keyboard } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { KeyboardHeatmap } from '../components/KeyboardHeatmap';
 
 export function HistoryPage() {
   const { sessions, loadHistory, clearHistory } = useHistoryStore();
@@ -16,6 +17,18 @@ export function HistoryPage() {
     accuracy: s.accuracy,
     date: new Date(s.timestamp).toLocaleDateString(),
   }));
+
+  const accumulatedMistypedKeys = useMemo(() => {
+    const result: Record<string, number> = {};
+    sessions.forEach((s) => {
+      if (s.mistypedKeys) {
+        Object.entries(s.mistypedKeys).forEach(([key, count]) => {
+          result[key] = (result[key] || 0) + count;
+        });
+      }
+    });
+    return result;
+  }, [sessions]);
 
   return (
     <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -43,6 +56,40 @@ export function HistoryPage() {
         </div>
       ) : (
         <>
+          {/* Accumulated Analytics Dashboard */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-surface-900/50 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center">
+              <span className="text-slate-400 text-sm font-medium mb-2 uppercase tracking-wider">
+                Total Tests
+              </span>
+              <span className="text-4xl font-bold text-brand-300">{sessions.length}</span>
+            </div>
+            <div className="bg-surface-900/50 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center">
+              <span className="text-slate-400 text-sm font-medium mb-2 uppercase tracking-wider">
+                Highest WPM
+              </span>
+              <span className="text-4xl font-bold text-brand-300">
+                {Math.max(...sessions.map((s) => s.wpm))}
+              </span>
+            </div>
+            <div className="bg-surface-900/50 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center">
+              <span className="text-slate-400 text-sm font-medium mb-2 uppercase tracking-wider">
+                Average WPM
+              </span>
+              <span className="text-4xl font-bold text-brand-300">
+                {Math.round(sessions.reduce((acc, s) => acc + s.wpm, 0) / sessions.length)}
+              </span>
+            </div>
+            <div className="bg-surface-900/50 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center">
+              <span className="text-slate-400 text-sm font-medium mb-2 uppercase tracking-wider">
+                Avg Accuracy
+              </span>
+              <span className="text-4xl font-bold text-green-400">
+                {Math.round(sessions.reduce((acc, s) => acc + s.accuracy, 0) / sessions.length)}%
+              </span>
+            </div>
+          </div>
+
           {/* Progress Chart */}
           <div className="bg-surface-900/50 border border-slate-800 rounded-2xl p-6">
             <h2 className="text-xl font-semibold text-slate-200 mb-6 flex items-center gap-2">
@@ -102,6 +149,14 @@ export function HistoryPage() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
+          </div>
+
+          {/* Accumulated Keyboard Heatmap */}
+          <div className="bg-surface-900/50 border border-slate-800 rounded-2xl p-6">
+            <h2 className="text-xl font-semibold text-slate-200 mb-6 flex items-center gap-2">
+              <Keyboard className="text-brand-400 w-5 h-5" /> Problem Keys
+            </h2>
+            <KeyboardHeatmap customMistypedKeys={accumulatedMistypedKeys} />
           </div>
 
           {/* History List */}

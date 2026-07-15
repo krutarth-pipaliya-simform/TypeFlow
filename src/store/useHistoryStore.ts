@@ -14,6 +14,7 @@ interface HistoryState {
   sessions: SessionRecord[];
   loadHistory: () => Promise<void>;
   saveSession: (result: AnalyticsResult) => Promise<void>;
+  clearHistory: () => Promise<void>;
 }
 
 async function initDB() {
@@ -34,12 +35,12 @@ export const useHistoryStore = create<HistoryState>((set) => ({
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
       const allSessions = await store.getAll();
-      
-      set({ 
-        sessions: allSessions.sort((a, b) => b.timestamp - a.timestamp) 
+
+      set({
+        sessions: allSessions.sort((a, b) => b.timestamp - a.timestamp),
       });
     } catch (e) {
-      console.error("Failed to load history", e);
+      console.error('Failed to load history', e);
     }
   },
   saveSession: async (result) => {
@@ -47,21 +48,32 @@ export const useHistoryStore = create<HistoryState>((set) => ({
       const db = await initDB();
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
-      
+
       const newRecord: SessionRecord = {
         ...result,
         id: crypto.randomUUID(),
         timestamp: Date.now(),
       };
-      
+
       await store.add(newRecord);
       await tx.done;
-      
+
       set((state) => ({
-        sessions: [newRecord, ...state.sessions]
+        sessions: [newRecord, ...state.sessions],
       }));
     } catch (e) {
-      console.error("Failed to save session", e);
+      console.error('Failed to save session', e);
     }
-  }
+  },
+  clearHistory: async () => {
+    try {
+      const db = await initDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      await tx.objectStore(STORE_NAME).clear();
+      await tx.done;
+      set({ sessions: [] });
+    } catch (e) {
+      console.error('Failed to clear history', e);
+    }
+  },
 }));

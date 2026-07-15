@@ -1,1 +1,28 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "sans-serif";
+  --font-mono: "JetBrains Mono", "monospace";
+  
+  --color-brand-50: #e0f2fe;
+  --color-brand-100: #bae6fd;
+  --color-brand-200: #7dd3fc;
+  --color-brand-300: #38bdf8;
+  --color-brand-400: #0ea5e9;
+  --color-brand-500: #0284c7;
+  --color-brand-600: #0369a1;
+  --color-brand-700: #075985;
+  --color-brand-800: #0c4a6e;
+  --color-brand-900: #082f49;
+  
+  --color-surface-50: #f8fafc;
+  --color-surface-900: #0f1115;
+  --color-surface-950: #0a0b0d;
+}
+
+@layer base {
+  body {
+    @apply bg-surface-950 text-slate-300 font-sans antialiased;
+    @apply selection:bg-brand-500/30 selection:text-brand-200;
+  }
+}

@@ -15,3 +15,8 @@ description: Repository-wide instructions for the typing-trainer project.
 
 - **Atomic Commits:** Keep commits small, focused, and atomic. Each commit should represent a single, isolated logical change. Do not bundle unrelated features or fixes into a single commit.
 - **Conventional Commits:** Prefix commit messages with standard conventional types (e.g., `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
+
+## 3. Branching Guidelines
+
+- **Branch Naming:** Use standard prefixes for branch names depending on the type of work (e.g., `feature/`, `bugfix/`, `hotfix/`, `release/`, `chore/`).
+- **Descriptive Names:** Follow the prefix with a short, descriptive name using kebab-case (e.g., `feature/user-authentication`, `bugfix/login-crash`).

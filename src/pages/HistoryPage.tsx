@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { useHistoryStore } from '../store/useHistoryStore';
-import { History, TrendingUp } from 'lucide-react';
+import { History, TrendingUp, Trash2 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export function HistoryPage() {
-  const { sessions, loadHistory } = useHistoryStore();
+  const { sessions, loadHistory, clearHistory } = useHistoryStore();
 
   useEffect(() => {
     loadHistory();
@@ -14,16 +14,29 @@ export function HistoryPage() {
     name: `Session ${idx + 1}`,
     wpm: s.wpm,
     accuracy: s.accuracy,
-    date: new Date(s.timestamp).toLocaleDateString()
+    date: new Date(s.timestamp).toLocaleDateString(),
   }));
 
   return (
     <div className="flex flex-col flex-1 w-full max-w-5xl mx-auto py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
-      <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-        <History className="text-brand-400" /> Session History
-      </h1>
-      
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+          <History className="text-brand-400" /> Session History
+        </h1>
+        {sessions.length > 0 && (
+          <button
+            onClick={() => {
+              if (confirm('Are you sure you want to clear your session history?')) {
+                clearHistory();
+              }
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg transition-colors text-sm font-medium"
+          >
+            <Trash2 className="w-4 h-4" /> Clear History
+          </button>
+        )}
+      </div>
+
       {sessions.length === 0 ? (
         <div className="text-slate-500 text-center py-20 bg-surface-900/30 border border-slate-800 rounded-2xl">
           No sessions recorded yet. Go take a test!
@@ -38,20 +51,59 @@ export function HistoryPage() {
             <div className="h-64 w-full text-slate-300">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <XAxis dataKey="name" stroke="#475569" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="left" stroke="#38bdf8" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis yAxisId="right" orientation="right" stroke="#4ade80" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#0f1115', borderColor: '#1e293b', borderRadius: '8px' }}
+                  <XAxis
+                    dataKey="name"
+                    stroke="#475569"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    yAxisId="left"
+                    stroke="#38bdf8"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    stroke="#4ade80"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0f1115',
+                      borderColor: '#1e293b',
+                      borderRadius: '8px',
+                    }}
                     itemStyle={{ fontFamily: 'monospace' }}
                   />
-                  <Line yAxisId="left" type="monotone" dataKey="wpm" stroke="#38bdf8" strokeWidth={3} dot={{ r: 4, fill: '#0f1115', strokeWidth: 2 }} activeDot={{ r: 6 }} />
-                  <Line yAxisId="right" type="monotone" dataKey="accuracy" stroke="#4ade80" strokeWidth={3} dot={{ r: 4, fill: '#0f1115', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                  <Line
+                    yAxisId="left"
+                    type="monotone"
+                    dataKey="wpm"
+                    stroke="#38bdf8"
+                    strokeWidth={3}
+                    dot={{ r: 4, fill: '#0f1115', strokeWidth: 2 }}
+                    activeDot={{ r: 6 }}
+                  />
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="accuracy"
+                    stroke="#4ade80"
+                    strokeWidth={3}
+                    dot={{ r: 4, fill: '#0f1115', strokeWidth: 2 }}
+                    activeDot={{ r: 6 }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
-          
+
           {/* History List */}
           <div className="bg-surface-900/50 border border-slate-800 rounded-2xl overflow-hidden">
             <table className="w-full text-left border-collapse">
@@ -77,7 +129,6 @@ export function HistoryPage() {
           </div>
         </>
       )}
-
     </div>
   );
 }

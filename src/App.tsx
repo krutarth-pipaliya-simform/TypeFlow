@@ -1,10 +1,22 @@
+import { BrowserRouter, Routes, Route } from "react-router";
+import { Layout } from "./components/Layout";
+import { TypingTestPage } from "./pages/TypingTestPage";
+import { ResultsPage } from "./pages/ResultsPage";
+import { HistoryPage } from "./pages/HistoryPage";
+import { SettingsPage } from "./pages/SettingsPage";
+
 function App() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-950 text-white">
-      <h1 className="text-4xl font-extrabold tracking-tight text-blue-400">
-        Vite + React + TS + Tailwind
-      </h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<TypingTestPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route path="results/:id" element={<ResultsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

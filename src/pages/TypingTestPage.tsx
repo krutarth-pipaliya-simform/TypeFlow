@@ -4,6 +4,7 @@ import { useResultsStore } from '../store/useResultsStore';
 import { useHistoryStore } from '../store/useHistoryStore';
 import { TypingArea } from '../components/TypingArea';
 import { useNavigate } from 'react-router';
+import { calculateMetrics } from '../utils/metrics';
 
 export function TypingTestPage() {
   const { duration, setDuration, status, resetTest, endTest, keystrokes, userInput, text } =
@@ -65,30 +66,13 @@ export function TypingTestPage() {
   };
 
   // Live Metrics Calculation
-  const validKeystrokes = keystrokes.filter((k) => k.key !== 'Backspace');
-  const correctKeystrokes = validKeystrokes.filter((k) => k.isCorrect).length;
-  const totalKeystrokes = validKeystrokes.length;
   const timeElapsed = duration - (timeLeft || 0); // avoid div by 0 for now
-  const timeInMins = timeElapsed / 60;
+  const timeInMins = timeElapsed > 0 ? timeElapsed / 60 : 0;
 
-  // WPM based on strictly correct words (Monkeytype style)
-  let correctWordChars = 0;
-  const expectedWords = text.split(' ');
-  const typedWords = userInput.split(' ');
+  const metrics = calculateMetrics(keystrokes, userInput, text, timeInMins);
 
-  for (let i = 0; i < typedWords.length; i++) {
-    if (typedWords[i] === expectedWords[i]) {
-      correctWordChars += expectedWords[i].length;
-      if (i < typedWords.length - 1) {
-        correctWordChars += 1; // Count the space after the word
-      }
-    }
-  }
-
-  const liveWpm = timeInMins > 0 ? Math.round(correctWordChars / 5 / timeInMins) : 0;
-
-  const liveAccuracy =
-    totalKeystrokes > 0 ? Math.round((correctKeystrokes / totalKeystrokes) * 100) : 100;
+  const liveWpm = metrics.wpm;
+  const liveAccuracy = metrics.accuracy;
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 w-full max-w-5xl mx-auto py-12">
@@ -117,9 +101,7 @@ export function TypingTestPage() {
 
       {/* Typing Area */}
       <div id="typing-container" className="w-full h-[150px] overflow-hidden relative rounded-xl">
-        <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-surface-950 to-transparent z-10 pointer-events-none" />
         <TypingArea />
-        <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-surface-950 to-transparent z-10 pointer-events-none" />
       </div>
 
       {/* Live Metrics */}

@@ -58,7 +58,7 @@ export function KeyboardHeatmap({ customMistypedKeys }: KeyboardHeatmapProps = {
       <div className="min-w-[800px] flex flex-col gap-2 items-center">
         {KEYBOARD_ROWS.map((row, rowIndex) => (
           <div key={rowIndex} className="flex gap-2 w-full justify-center">
-            {row.map((key) => {
+            {row.map((key, keyIndex) => {
               // Convert display key to match stored keystroke format
               const searchKey = key === 'Space' ? ' ' : key.toLowerCase();
               const errorCount = mistyped[searchKey] || 0;
@@ -67,7 +67,7 @@ export function KeyboardHeatmap({ customMistypedKeys }: KeyboardHeatmapProps = {
 
               return (
                 <div
-                  key={key}
+                  key={`${key}-${keyIndex}`}
                   className={`
                     h-12 ${widthClass} ${colorClass}
                     rounded-lg border flex items-center justify-center font-mono text-sm

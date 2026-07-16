@@ -55,65 +55,64 @@ export function TypingArea() {
     }
   }, [userInput.length]);
 
-  /**
-   * Handle every keystroke via onKeyDown + e.preventDefault().
-   *
-   * Why NOT onChange:
-   *   The hidden input is a controlled element. After each state update React
-   *   resets input.value, which moves the cursor to position 0. The next
-   *   keypress then inserts a char at the beginning, so e.target.value in
-   *   onChange is something like "qthe " instead of "the q". The last char
-   *   ends up being a space, which falsely triggers the space guard and blocks
-   *   every subsequent keystroke.
-   *
-   * By intercepting in onKeyDown and calling e.preventDefault(), we stop the
-   * browser from ever modifying the DOM input value. All state lives in the
-   * Zustand store; we build the new value ourselves from `userInput`.
-   */
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    if (status === 'idle' && inputRef.current) {
+      inputRef.current.value = '';
+    }
+  }, [status]);
+
+  const handleFocus = () => {
+    if (inputRef.current) {
+      const len = inputRef.current.value.length;
+      inputRef.current.setSelectionRange(len, len);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (status === 'completed') return;
-    // Let modifier combos through (copy, paste shortcuts, etc.)
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    // Let Tab bubble to the global handler above
-    if (e.key === 'Tab') return;
+    const val = e.target.value;
 
-    e.preventDefault(); // Prevent browser from touching input.value
-
-    // ── Backspace ────────────────────────────────────────────────────────────
-    if (e.key === 'Backspace') {
-      if (userInput.length === 0) return;
-      const newVal = userInput.slice(0, -1);
-      handleInput(newVal, 'Backspace', '', false, newVal.length);
-      return;
+    let i = 0;
+    while (i < userInput.length && i < val.length && userInput[i] === val[i]) {
+      i++;
     }
 
-    // ── Space ────────────────────────────────────────────────────────────────
-    if (e.key === ' ') {
-      // Block if the current word hasn't been started yet
-      const words = userInput.split(' ');
-      const currentWord = words[words.length - 1];
-      if (currentWord === '') return;
+    const removedCount = userInput.length - i;
+    const addedChars = val.slice(i);
 
-      const newVal = userInput + ' ';
-      handleInput(newVal, ' ', ' ', true, userInput.length);
-      if (newVal.length > text.length * 0.8) appendMoreText();
-      return;
+    let currentVal = userInput;
+
+    for (let r = 0; r < removedCount; r++) {
+      currentVal = currentVal.slice(0, -1);
+      handleInput(currentVal, 'Backspace', '', false, currentVal.length);
     }
 
-    // ── Regular printable character ───────────────────────────────────────────
-    if (e.key.length === 1) {
-      const newVal = userInput + e.key;
-      const words = newVal.split(' ');
+    const expectedWordsArray = text.split(' ');
+    for (const char of addedChars) {
+      if (char === ' ') {
+        const words = currentVal.split(' ');
+        const currentWord = words[words.length - 1];
+        if (currentWord === '') {
+          continue;
+        }
+      }
+
+      currentVal += char;
+      const words = currentVal.split(' ');
       const wIndex = words.length - 1;
       const currentTypedWord = words[wIndex];
-      const expectedWords = text.split(' ');
-      const currentExpectedWord = expectedWords[wIndex] || '';
+      const currentExpectedWord = expectedWordsArray[wIndex] || '';
       const expectedChar = currentExpectedWord[currentTypedWord.length - 1] || '';
-      const isCorrect = e.key === expectedChar;
+      const isCorrect = char === expectedChar;
 
-      handleInput(newVal, e.key, expectedChar, isCorrect, newVal.length - 1);
-      if (newVal.length > text.length * 0.8) appendMoreText();
+      handleInput(currentVal, char, expectedChar, isCorrect, currentVal.length - 1);
     }
+
+    if (inputRef.current && inputRef.current.value !== currentVal) {
+      inputRef.current.value = currentVal;
+    }
+
+    if (currentVal.length > text.length * 0.8) appendMoreText();
   };
 
   // Split for rendering
@@ -131,16 +130,15 @@ export function TypingArea() {
       )}
       onClick={() => inputRef.current?.focus()}
     >
-      {/* Hidden input — focus target only; value never modified by the browser */}
+      {/* Uncontrolled input to let browser handle composition (for Android support) */}
       <input
         id="typing-input"
         ref={inputRef}
         type="text"
-        value=""
-        onChange={() => {
-          /* controlled by onKeyDown */
-        }}
-        onKeyDown={handleKeyDown}
+        defaultValue=""
+        onChange={handleChange}
+        onFocus={handleFocus}
+        onPaste={(e) => e.preventDefault()}
         disabled={status === 'completed'}
         className="fixed top-1/2 left-1/2 w-1 h-1 opacity-0 pointer-events-none -z-10"
         autoComplete="off"

@@ -102,8 +102,9 @@ export function TypingArea() {
       const wIndex = words.length - 1;
       const currentTypedWord = words[wIndex];
       const currentExpectedWord = expectedWordsArray[wIndex] || '';
-      const expectedChar = currentExpectedWord[currentTypedWord.length - 1] || '';
-      const isCorrect = char === expectedChar;
+      const expectedChar =
+        char === ' ' ? ' ' : currentExpectedWord[currentTypedWord.length - 1] || '';
+      const isCorrect = char === ' ' ? true : char === expectedChar;
 
       handleInput(currentVal, char, expectedChar, isCorrect, currentVal.length - 1);
     }
